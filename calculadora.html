@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Calculadora</title>
+    </head>
+    <body>
+        <div class="calculator">
+            <output class="salida" id="pantalla">0</output>
+            <div class="keyboard">          
+                <button onclick="teclear(7)">7</button>
+                <button onclick="teclear(8)">8</button>
+                <button onclick="teclear(9)">9</button>
+                <button onclick="operador('x')">X</button>
+                <button onclick="teclear(4)">4</button>
+                <button onclick="teclear(5)">5</button>
+                <button onclick="teclear(6)">6</button>
+                <button onclick="operador('-')">-</button>
+                <button onclick="teclear(1)">1</button>
+                <button onclick="teclear(2)">2</button>
+                <button onclick="teclear(3)">3</button>
+                <button onclick="operador('+')">+</button>
+                <button onclick="teclear(0)">0</button>
+                <button onclick="teclear('.')">.</button>
+                <button onclick="limpiar()">C</button>
+                <button onclick="operador('÷')">÷</button>
+                <button style="width: 94%;" onclick="resultado()">=</button>
+            </div>
+        </div>
+
+        <script type="module">
+            import {sumar, restar, multiplicar, dividir} from './calculadora.js';
+
+            // Referencia única al elemento de la pantalla
+            const pantalla = document.getElementById("pantalla");
+
+            // Estado
+            let valorPantalla = "0";
+            let valorGuardado = null;
+            let operacion = "";
+
+            // Escribimos en la pantalla de forma consistente
+            function actualizarPantalla(texto) {
+                pantalla.innerText = String(texto);
+            }
+
+            function teclear(numero) {
+                // Evitar múltiples puntos decimales
+                if (numero === "." && valorPantalla.includes(".")) {
+                    return;
+                }
+
+                if (valorPantalla === "0") {
+                    if (numero === ".") {
+                        valorPantalla = "0.";
+                    } else {
+                        valorPantalla = String(numero);
+                    }
+                } else {
+                    valorPantalla = String(valorPantalla) + String(numero);
+                }
+
+                actualizarPantalla(valorPantalla);
+                console.log("teclear:", valorPantalla);
+            }
+
+            function operador(op) {
+                // Si no había valor guardado, guardamos el actual
+                if (valorGuardado === null) {
+                    valorGuardado = valorPantalla;
+                } else {
+                    // Si ya había, calculamos con la operación previa
+                    const res = calcularOperacion();
+                    valorGuardado = res;
+                    actualizarPantalla(res);
+                }
+                // Establecemos la nueva operación y preparamos para la siguiente entrada
+                operacion = op;
+                valorPantalla = "0";
+                console.log("operador:", operacion, "valorGuardado:", valorGuardado);
+            }
+
+            function calcularOperacion() {
+                const num1 = parseFloat(valorGuardado);
+                const num2 = parseFloat(valorPantalla);
+                let resultado = 0;
+
+                switch (operacion) {
+                    case "+":
+                        resultado = sumar(num1, num2);
+                        break;
+                    case "-":
+                        resultado = restar(num1, num2);
+                        break;
+                    case "x":
+                    case "X":
+                        resultado = multiplicar(num1, num2);
+                        break;
+                    case "÷":
+                    case "/":
+                        try{
+                            resultado = dividir(num1, num2);
+                        } catch (error) {
+                            console.error(error);
+                            resultado = "Error";
+                            actualizarPantalla("Error");
+                        }
+                        break;
+                    default:
+                        return valorPantalla;
+                }
+
+                // Normalizar resultado (evitar notación exponencial innecesaria)
+                return Number.isFinite(resultado) ? String(resultado) : "Error";
+            }
+
+            function resultado() {
+                if (operacion === "" || valorGuardado === null) {
+                    return;
+                }
+
+                const res = calcularOperacion();
+                actualizarPantalla(res);
+                valorPantalla = String(res);
+                valorGuardado = null;
+                operacion = "";
+                console.log("resultado:", res);
+            }
+
+            function limpiar() {
+                valorPantalla = "0";
+                valorGuardado = null;
+                operacion = "";
+                actualizarPantalla("0");
+                console.log("limpiar");
+            }
+
+            // Exponer funciones para los botones inline
+            globalThis.limpiar = limpiar;
+            globalThis.teclear = teclear;
+            globalThis.operador = operador;
+            globalThis.resultado = resultado;
+
+        </script>
+
+    </body>
+    <style type="text/css">
+        button {
+            width: 48px;
+            height: 48px;
+            margin: 5px;
+            background-color: whitesmoke;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: white;
+        }
+        .calculator{
+            display: inline-block; 
+            border: 2px solid black; 
+            margin: 5px; 
+            padding: 12px; 
+            width: 240px; 
+            justify-content: center; 
+            background-color: lightgray;
+            border-radius: 5px;
+        }
+        .salida{
+            display: inline-block;
+            font-size: 35px;
+            font-weight: bold; 
+            text-align: right; 
+            width: 100%; 
+            border: 1px solid black; 
+            background-color: white;
+            border-radius: 5px;
+        }
+        .keyboard{ 
+            display: flex; 
+            flex-wrap: wrap;
+            margin-top: 8px; 
+            width: auto;
+        }
+    </style>
+</html>
